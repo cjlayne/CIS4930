@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: Movie Theater Seat Selection API
+  version: 1.0.0
+  description: |
+    This API allows customers to view available seats for a selected movie showtime
+    and reserve one or more seats before completing payment.
+
+paths:
+  /showtimes/{showtimeId}/seats:
+    get:
+      summary: Get available seats for a showtime
+      parameters:
+        - name: showtimeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Unique identifier for the showtime.
+      responses:
+        "200":
+          description: List of seats for the given showtime.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    seatId:
+                      type: string
+                      example: "A12"
+                    isAvailable:
+                      type: boolean
+                      example: true
+                    seatType:
+                      type: string
+                      example: "Regular"
+        "404":
+          description: Showtime not found.
+        "500":
+          description: Server error while fetching seat data.
+
+  /reservations:
+    post:
+      summary: Reserve a seat for a showtime
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                showtimeId:
+                  type: string
+                  example: "ST12345"
+                seatId:
+                  type: string
+                  example: "A12"
+                userId:
+                  type: string
+                  example: "USR6789"
+      responses:
+        "201":
+          description: Seat reserved successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reservationId:
+                    type: string
+                    example: "RSV001"
+                  message:
+                    type: string
+                    example: "Seat A12 reserved for showtime ST12345."
+        "400":
+          description: Invalid request body or seat already taken.
+        "404":
+          description: Showtime or seat not found.
+        "500":
+          description: Internal server error while creating reservation.
+
+  /reservations/{reservationId}:
+    delete:
+      summary: Cancel an existing seat reservation
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The unique ID of the reservation to cancel.
+      responses:
+        "200":
+          description: Reservation successfully canceled.
+        "404":
+          description: Reservation not found.
+        "500":
+          description: Error occurred while canceling the reservation.
